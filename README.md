@@ -16,6 +16,24 @@ This is a checking tool, not legal or compliance advice. A firm's CCO decides wh
 - Your notetaker and CRM connected to your AI app (this plugin bundles no connectors; your firm adds the ones it uses). Without connectors, upload a CRM export (CSV) and the notetaker summary (text) instead.
 - Code execution turned on, where the app asks for it for skills.
 
+## Recommended setup
+
+**Pair it with Claude for Financial Advisors** (Anthropic's plugin, github.com/anthropics/claude-for-financial-advisors). The two do different jobs:
+
+| Job | Use |
+|---|---|
+| Log a meeting into the CRM (note, action items) | `/post-meeting` in Claude for Financial Advisors |
+| Check that what landed in the CRM matches the meeting and holds what compliance needs, and flag red flags | this plugin (check-meeting, sweep-meetings) |
+| Review a client-facing email or post before it goes out | `/compliance` in Claude for Financial Advisors |
+
+A typical flow: log the meeting with `/post-meeting` (or let the notetaker sync it), then run check-meeting on it; run sweep-meetings weekly. When `/post-meeting` is installed, use it to log a missing meeting rather than this plugin's draft-fixes, so the CRM doesn't get two notes; check-meeting will suggest that. This plugin also works on its own. We tested the two together with fake data and mock connectors (results in the dev repo, `evals/results/combo-2`). Each plugin's skills fired only for their own requests. Nothing was written without approval, and nothing was updated or deleted. After `/post-meeting` logs a meeting late, check-meeting reports the late note as a warning. It still blocks until someone records a review of the new note.
+
+**Connectors:** add your notetaker and CRM connectors with read-only scopes where the vendor offers them. Set the CRM's write tools to "always ask" and turn update and delete tools off; this plugin never needs them.
+
+**Firm setup:** have operations run setup-meeting-check once, save the printed firm map in a Project (or wherever your app keeps standing context), and have the CCO review the summary and add their name and date. Until then every check is "not final".
+
+**Start in a sandbox:** try it first on a CRM sandbox or test records, before pointing it at live client data, and only on an AI app and plan your firm has approved for client information.
+
 ## What it will and won't do
 
 - Reads and reports. Its only writes are copies of what the notetaker already said, follow-ups for missed action items, and the check report itself, each shown first and added only after approval. It never edits or deletes a record.
